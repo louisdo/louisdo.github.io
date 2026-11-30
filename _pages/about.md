@@ -10,7 +10,7 @@ redirect_from:
 # About me
 👋 Hi, I’m **Lam Thanh Do**, a Computer Science Ph.D. student and Graduate Research Assistant at the University of Illinois Urbana-Champaign (UIUC), advised by Prof. [Kevin Chang](https://siebelschool.illinois.edu/about/people/faculty/kcchang) and Prof. [Wen-mei Hwu](https://scholar.google.com/citations?user=ohjQPx8AAAAJ&hl=en).
 
-My research sits at the intersection of **Information Retrieval**, **AI Systems**, and **NLP**, focusing on GPU-accelerated sparse search in CUDA (*IVQVP*), deep research agents and trajectory evaluation (*IRB*, **EACL 2027**), scientific sparse retrieval (*CASPER*; **ACL 2025**, **ACL 2023**), and LLM post-training for user simulation (**Comcast Applied AI**).
+My research sits at the intersection of **Information Retrieval**, **AI Systems**, and **NLP**, focusing on GPU-accelerated sparse search in CUDA, deep research agents & trajectory evaluation, and scientific sparse retrieval.
 
 *I am currently seeking **Summer 2027 Ph.D. Research / Applied Science internships** in Information Retrieval, AI Agents, NLP, and ML/GPU Systems. Feel free to reach out at `lamdo@illinois.edu`!*
 

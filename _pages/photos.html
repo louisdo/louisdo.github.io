@@ -6,77 +6,169 @@ author_profile: true
 ---
 
 <style>
+  .album-title {
+    width: 100%;
+    text-align: left;
+    margin-top: 28px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+    font-size: 1.25rem;
+  }
+
+  .photo-gallery {
+    column-count: 2;
+    column-gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px) {
     .photo-gallery {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: center;
+      column-count: 1;
     }
+  }
 
-    .photo-item {
-        flex: 1 1 300px;
-        max-width: 400px;
-        margin-bottom: 10px;
-    }
+  .photo-item {
+    break-inside: avoid;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    cursor: zoom-in;
+    background: #f3f4f6;
+  }
 
-    .photo-item img {
-        width: 100%;
-        height: auto;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transition: transform 0.2s;
-    }
+  .photo-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
 
-    .photo-item img:hover {
-        transform: scale(1.02);
-    }
+  .photo-item:hover img {
+    transform: scale(1.02);
+  }
 
-    .album-title {
-        width: 100%;
-        text-align: center;
-        margin-top: 40px;
-        margin-bottom: 20px;
-        border-bottom: 1px solid #eee;
-        padding-bottom: 10px;
-    }
+  /* Lightbox */
+  .photo-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .photo-lightbox.open {
+    display: flex;
+  }
+
+  .photo-lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    object-fit: contain;
+  }
+
+  .lightbox-btn {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    line-height: 40px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+
+  .lightbox-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .lightbox-close { top: 20px; right: 24px; }
+  .lightbox-prev  { left: 20px; top: 50%; transform: translateY(-50%); }
+  .lightbox-next  { right: 20px; top: 50%; transform: translateY(-50%); }
 </style>
 
 {% assign image_files = site.static_files | where_exp: "item", "item.path contains '/images/photos/'" %}
 {% assign albums = "" | split: "" %}
 
 {% for file in image_files %}
-{% assign parts = file.path | split: '/' %}
-{% assign album_name = parts[3] %}
-{% unless albums contains album_name %}
-{% assign albums = albums | push: album_name %}
-{% endunless %}
+  {% assign parts = file.path | split: '/' %}
+  {% assign album_name = parts[3] %}
+  {% if album_name and album_name != "" %}
+    {% unless albums contains album_name %}
+      {% assign albums = albums | push: album_name %}
+    {% endunless %}
+  {% endif %}
 {% endfor %}
 
 {% for album in albums %}
-<h2 class="album-title">{{ album | capitalize }}</h2>
+<h2 class="album-title">{{ album | replace: '-', ' ' | replace: '_', ' ' | capitalize }}</h2>
 <div class="photo-gallery">
-    {% for file in image_files %}
-    {% if file.path contains album %}
-    {% assign ext = file.extname | downcase %}
-    {% if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.gif' or ext == '.webp' %}
-    <div class="photo-item">
-        <img src="{{ file.path }}" alt="{{ album }} photo" loading="lazy">
-    </div>
+  {% for file in image_files %}
+    {% assign parts = file.path | split: '/' %}
+    {% if parts[3] == album %}
+      {% assign ext = file.extname | downcase %}
+      {% if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.gif' or ext == '.webp' %}
+        <div class="photo-item">
+          <img src="{{ file.path | relative_url }}" alt="{{ album }} photo" loading="lazy" data-lightbox-img />
+        </div>
+      {% endif %}
     {% endif %}
-    {% endif %}
-    {% endfor %}
+  {% endfor %}
 </div>
 {% endfor %}
 
 {% if albums.size == 0 %}
-<div style="text-align:center; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-    <h3>No albums found</h3>
-    <p>We couldn't find any photos in <code>images/photos/</code>.</p>
-    <p><strong>Debug Info:</strong></p>
-    <ul style="text-align:left; display:inline-block;">
-        <li>Total static files checked: {{ site.static_files.size }}</li>
-        <li>Files matching '/images/photos/': {{ image_files.size }}</li>
-    </ul>
-    <p><em>If you just added the folder, try restarting your Jekyll server.</em></p>
-</div>
+<p style="color: #6b7280;">No photo albums found in <code>images/photos/</code> yet.</p>
 {% endif %}
+
+<div id="photoLightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lightbox-btn lightbox-close" id="lbClose" aria-label="Close">&times;</button>
+  <button class="lightbox-btn lightbox-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+  <img id="lbImg" src="" alt="Full-size photo" />
+  <button class="lightbox-btn lightbox-next" id="lbNext" aria-label="Next">&#8250;</button>
+</div>
+
+<script>
+  (function () {
+    const imgs = Array.from(document.querySelectorAll('[data-lightbox-img]'));
+    const lb = document.getElementById('photoLightbox');
+    const lbImg = document.getElementById('lbImg');
+    let idx = 0;
+
+    function openAt(i) {
+      idx = (i + imgs.length) % imgs.length;
+      lbImg.src = imgs[idx].src;
+      lbImg.alt = imgs[idx].alt;
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLb() {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    imgs.forEach((img, i) => img.addEventListener('click', () => openAt(i)));
+    document.getElementById('lbClose').addEventListener('click', closeLb);
+    document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); openAt(idx - 1); });
+    document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); openAt(idx + 1); });
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      if (e.key === 'ArrowLeft') openAt(idx - 1);
+      if (e.key === 'ArrowRight') openAt(idx + 1);
+    });
+  })();
+</script>
